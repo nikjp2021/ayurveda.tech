@@ -43,7 +43,6 @@ export default function RootLayout({
       className={`${playfair.variable} ${ebGaramond.variable} ${lora.variable} ${notoSans.variable}`}
     >
       <head>
-        <meta name="viewport" content="width=device-width, initial-scale=1" />
         <meta name="theme-color" content="#FFFBF5" />
         <script
           type="application/ld+json"
@@ -60,6 +59,12 @@ export default function RootLayout({
             }),
           }}
         />
+        <noscript>{`
+          <style>
+            main > div[hidden] { display: block !important; }
+            [style*="opacity: 0"], [style*="opacity:0"] { opacity: 1 !important; transform: none !important; }
+          </style>
+        `}</noscript>
       </head>
       <body className="min-h-screen flex flex-col bg-[var(--color-surface)] text-[var(--color-text-primary)] antialiased">
         <SkipLink />
@@ -68,6 +73,23 @@ export default function RootLayout({
           {children}
         </main>
         <Footer />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              // Fallback: ensure SSR content is visible if RSC streaming fails
+              // Delay to allow React hydration to complete first
+              setTimeout(function() {
+                try {
+                  var main = document.getElementById('main-content');
+                  if (main) {
+                    var hidden = main.querySelectorAll('[hidden]');
+                    hidden.forEach(function(el) { el.removeAttribute('hidden'); });
+                  }
+                } catch(e) {}
+              }, 1500);
+            `,
+          }}
+        />
       </body>
     </html>
   );
